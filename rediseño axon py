@@ -1,0 +1,176 @@
+#==========================================
+# LIBRERIA
+#==========================================
+import streamlit as st
+import pandas as pd
+import sqlite3
+import random
+import plotly.express as px
+from datetime import datetime, timedelta, time
+from streamlit_option_menu import option_menu
+#====================================================
+# BLOQUE DE DISEÑO DE INTERFAZ (CSS PERSONALIZADOS)
+#====================================================
+
+# 1. CONFIGURACIÓN ÚNICA
+st.set_page_config(page_title="AXON - Fitness & Data", layout="wide")
+
+# 2. CSS UNIFICADO: Barra Negra + Fondo Crimson Noir
+st.markdown(
+    """
+    <style>
+    /* Fondo principal */
+    .stApp {
+        background: linear-gradient(180deg, #02060E 0%, #1a0108 60%, #C50337 100%);
+        background-attachment: fixed;
+    }
+
+    /* Estilo para los títulos y textos */
+    h1, h2, h3, p, label, span {
+        color: #FFFFFF !important;
+        font-family: 'Helvetica', sans-serif;
+    }
+
+    /* Estilo de los contenedores de métricas */
+    [data-testid="stMetricValue"] {
+        color: white !important;
+    }
+    
+    .stMetric {
+        background-color: rgba(0, 0, 0, 0.6);
+        padding: 15px;
+        border-radius: 15px;
+        border: 1px solid #C50337;
+    }
+
+    /* Limpieza de interfaz */
+    header, footer {visibility: hidden;}
+    </style>
+    """,
+    unsafe_allow_html=True
+)
+
+# 3. BARRA DE NAVEGACIÓN FLOTANTE NEGRA
+# Aquí es donde aplicamos el color negro a la barra
+selected = option_menu(
+    menu_title=None, 
+    options=["Home", "Gramera", "Registros", "Tasks", "Notificaciones", "Perfil"],
+    icons=["house", "scale", "calendar-check", "list-task", "bell", "person-circle"], 
+    default_index=0,
+    orientation="horizontal",
+    styles={
+        "container": {
+            "padding": "10px", 
+            "background-color": "#050505", # BARRA NEGRA
+            "border-radius": "50px",
+            "margin": "0 auto",
+            "width": "fit-content",
+            "border": "1px solid #333", # Borde sutil para definirla
+            "box-shadow": "5px 5px 15px rgba(0,0,0,0.8)"
+        },
+        "nav-link": {
+            "font-size": "14px", 
+            "text-align": "center", 
+            "margin": "5px", 
+            "color": "#888", # Texto gris para los no seleccionados
+            "background-color": "transparent",
+            "border-radius": "25px",
+            "font-weight": "bold"
+        },
+        "nav-link-selected": {
+            "background-color": "#C50337", # El botón activo resalta en el rojo Crimson
+            "color": "white"
+        },
+    }
+)
+
+# 4. LÓGICA DE LAS SECCIONES
+st.markdown("<br>", unsafe_allow_html=True) 
+
+if selected == "Home":
+    st.title("AXON")
+    st.subheader("Dashboard de Rendimiento")
+        # 1. PANEL FLOTANTE GRANDE (Insertar aquí)
+    st.markdown("""
+        <style>
+        .macro-panel {
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid #C50337;
+            border-radius: 25px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0px 10px 30px rgba(197, 3, 55, 0.2);
+        }
+        </style>
+        <div class="macro-panel">
+    """, unsafe_allow_html=True)
+    
+    st.subheader("🔥 Resumen Nutricional")
+    
+    # Columnas dentro del panel
+    m1, m2, m3, m4 = st.columns(4)
+    m1.metric("Proteína", "160g / 200g")
+    m2.metric("Carbos", "250g / 300g")
+    m3.metric("Grasas", "55g / 80g")
+    m4.metric("Calorías", "2135 / 3000")
+    
+    # Barra de progreso visual
+    progreso = (2135 / 3000) * 100
+    st.markdown(f"""
+        <div style="background-color: #333; border-radius: 10px; width: 100%; margin-top: 15px;">
+            <div style="background-color: #C50337; width: {progreso}%; padding: 6px; border-radius: 10px; text-align: center; color: white; font-size: 12px; font-weight: bold;">
+                {int(progreso)}% COMPLETADO
+            </div>
+        </div>
+        </div>
+    """, unsafe_allow_html=True)
+
+    # 2. MÉTRICAS DE ESTADO (Lo que ya tenías pero organizado abajo)
+    st.markdown("<br>", unsafe_allow_html=True)
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("Peso Actual", "78 kg", "+0.5 kg")
+    with col2:
+        st.metric("Calorías", "3000 kcal", "Objetivo")
+    with col3:
+        st.metric("Entrenamiento", "Pierna", "Completado")
+        
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("Peso Actual", "78 kg", "+0.5 kg")
+    with col2:
+        st.metric("Calorías", "3000 kcal", "Objetivo")
+    with col3:
+        st.metric("Entrenamiento", "Pierna", "Completado")
+
+elif selected == "Gramera":
+    st.title("⚖️ Gramera Digital")
+    st.write("Interfaz para pesar alimentos y registrar macros.")
+
+elif selected == "Registros":
+    st.title("📊 Registros")
+    st.write("Visualización de datos históricos.")
+
+elif selected == "Tasks":
+    st.title("✅ Tasks")
+    st.write("Gestión de tareas diarias.")
+
+elif selected == "Notificaciones":
+    st.title("🔔 Notificaciones")
+    st.write("Centro de alertas.")
+
+elif selected == "Perfil":
+    st.title("⚙️ Configuración de Perfil")
+    st.write("Ajusta tus parámetros biométricos:")
+    
+    with st.form("perfil_usuario"):
+        c1, c2 = st.columns(2)
+        with c1:
+            st.number_input("Peso (kg)", value=78.0)
+            st.number_input("Altura (cm)", value=175)
+        with c2:
+            st.number_input("Edad", value=27)
+            st.selectbox("Sexo", ["Masculino", "Femenino"])
+        
+        if st.form_submit_button("Guardar Cambios"):
+            st.success("Configuración guardada en el sistema AXON.")
